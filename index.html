@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>DragonFrac — Fracciones 1º ESO · CPI Ponte Carreira</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Barra lateral: marca, criatura evolutiva, perfil aula y mundos -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-badge">½</div>
+          <div class="brand-text">
+            <h1 class="brand-title">DragonFrac</h1>
+            <span class="brand-subtitle">CPI Ponte Carreira · 1º ESO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Criatura Evolutiva -->
+      <div class="dragon-card" id="dragonCard" title="Completa mundos para evolucionar tu dragón">
+        <div class="dragon-avatar" id="sidebarDragonSvg"></div>
+        <div class="dragon-info">
+          <span class="dragon-stage-label" id="dragonStageLabel">Fase 0</span>
+          <strong class="dragon-stage-name" id="dragonStageName">Huevo Cristalino</strong>
+          <div class="dragon-xp-track">
+            <div class="dragon-xp-fill" id="dragonXpFill" style="width:0%"></div>
+          </div>
+          <span class="dragon-xp-text" id="dragonXpText">0 / 36 ★</span>
+        </div>
+      </div>
+
+      <!-- Perfil local y opciones -->
+      <div class="profile-bar">
+        <div class="profile-select-wrap">
+          <span class="profile-avatar" aria-hidden="true">👤</span>
+          <select id="profileSelect" class="profile-select" aria-label="Perfil de alumno activo"></select>
+        </div>
+        <button id="openOptionsBtn" class="icon-btn" title="Perfiles, Modo Docente y Copia de Seguridad" aria-label="Opciones">⚙️</button>
+      </div>
+
+      <!-- Respaldo rápido EDIXGAL / USB -->
+      <div class="backup-quickbar">
+        <button id="quickSaveBtn" class="btn-quick-backup" title="Guardar partida (.json)">💾 Guardar</button>
+        <label class="btn-quick-backup btn-quick-load" title="Cargar partida (.json)">
+          📂 Cargar
+          <input type="file" id="quickLoadInput" accept=".json" hidden>
+        </label>
+      </div>
+
+      <!-- Árbol de Mundos y Niveles -->
+      <div class="sidebar-content">
+        <nav id="catalogNav" class="catalog-nav" aria-label="Mundos y niveles de fracciones"></nav>
+
+        <div class="sidebar-footer">
+          <div id="teacherBadge" class="teacher-badge hidden">
+            <span>🎓 Modo Docente activo (acceso libre)</span>
+          </div>
+          <div class="anchor-badge">
+            <span class="anchor-indicator"></span>
+            <span class="anchor-text">Sin cronómetro: busca la jugada más limpia para lograr ★★★</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Fondo oscuro para sidebar en móvil/tablet -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Área principal -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="toggleSidebarBtn" class="sidebar-toggle" aria-label="Menú lateral" title="Menú lateral">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="level-heading">
+            <span id="lvlName" class="lvl-name">Forja de Porciones</span>
+            <span id="lvlDesc" class="lvl-desc"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="hud-pill hud-puzzle">
+            <span class="hud-label">RETO</span>
+            <span id="hudPuzzle" class="hud-val">1/4</span>
+          </div>
+          <div class="hud-pill hud-moves" title="Movimientos usados / Óptimo para 3 estrellas">
+            <span class="hud-label">PASOS</span>
+            <span id="hudMoves" class="hud-val">0</span>
+          </div>
+          <div class="hud-pill hud-stars">
+            <span class="hud-label">TOTAL</span>
+            <span id="hudStars" class="hud-val">0 ★</span>
+          </div>
+          <button id="hintBtn" class="hud-btn" title="Ver pista visual" aria-label="Pista">💡</button>
+          <button id="resetPuzzleBtn" class="hud-btn" title="Reiniciar este reto" aria-label="Reiniciar reto">↺</button>
+          <button id="soundToggleBtn" class="hud-btn sound-btn" title="Sonido (Tecla M)" aria-label="Silenciar o activar sonido">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra de progreso de retos dentro del nivel -->
+      <div class="progress-bar-wrap" id="progressBarWrap">
+        <div class="puzzle-dots" id="puzzleDots"></div>
+        <span class="optimal-pill" id="optimalPill">Óptimo: — pasos</span>
+      </div>
+
+      <!-- Escenario central interactivo + capa de partículas -->
+      <main id="stage" class="stage"></main>
+      <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Barra inferior de feedback -->
+      <footer class="bottom-bar">
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Overlay de Evolución del Dragón -->
+  <div id="evolutionOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card evolution-card">
+      <span class="evo-badge">¡EVOLUCIÓN COMPLETADA!</span>
+      <div class="evo-dragon-wrap" id="evoDragonSvg"></div>
+      <h2 class="evo-title" id="evoTitle">¡Tu dragón ha evolucionado!</h2>
+      <p class="evo-desc" id="evoDesc"></p>
+      <button id="closeEvoBtn" class="btn-primary-action">¡Seguir aventura!</button>
+    </div>
+  </div>
+
+  <!-- Modal de Opciones, Perfiles y Modo Docente -->
+  <div id="optionsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Opciones del Aula y Progreso</h2>
+        <button id="closeOptionsBtn" class="icon-btn" aria-label="Cerrar opciones">✕</button>
+      </div>
+      <div class="modal-body">
+        <section class="modal-section">
+          <h3>Nuevo perfil de alumno</h3>
+          <div class="inline-form">
+            <input type="text" id="newProfileInput" class="text-input" maxlength="24" placeholder="Nombre o alias (ej. Hugo 1ºA)">
+            <button id="createProfileBtn" class="btn-primary-action btn-sm">Crear</button>
+          </div>
+          <div id="profilesManageList" class="profiles-list"></div>
+        </section>
+
+        <section class="modal-section">
+          <h3>Modo Docente</h3>
+          <p class="modal-help">Desbloquea todos los mundos y niveles para proyectar o explicar en la pizarra sin alterar las estrellas del alumno.</p>
+          <button id="toggleTeacherBtn" class="btn-secondary-action">Activar Modo Docente</button>
+        </section>
+
+        <section class="modal-section">
+          <h3>Copia de seguridad local (JSON)</h3>
+          <div class="modal-actions-row">
+            <button id="exportProgressBtn" class="btn-secondary-action">⬇ Exportar progreso</button>
+            <label class="btn-secondary-action file-label">
+              ⬆ Importar progreso
+              <input type="file" id="importProgressInput" accept=".json" hidden>
+            </label>
+            <button id="resetProfileBtn" class="btn-danger-action">Reiniciar perfil actual</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de bienvenida en primer uso -->
+  <div id="welcomeModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card modal-welcome">
+      <div class="modal-header">
+        <h2 id="welcomeTitle">¡Bienvenido/a a DragonFrac!</h2>
+      </div>
+      <div class="modal-body">
+        <div class="welcome-dragon" id="welcomeDragonSvg"></div>
+        <p class="modal-help">Domina las fracciones jugando con tus manos y haz evolucionar a tu dragón geométrico. Escribe tu nombre o equipo para guardar tus estrellas:</p>
+        <div class="inline-form">
+          <input type="text" id="welcomeNameInput" class="text-input" maxlength="24" placeholder="Ej: Sara 1ºA o Equipo 4">
+          <button id="welcomeStartBtn" class="btn-primary-action">¡A jugar!</button>
+        </div>
+        <p class="modal-subhint">💡 En ordenadores compartidos (EDIXGAL), también puedes restaurar una partida guardada:</p>
+        <label class="btn-secondary-action file-label" style="width:100%; text-align:center;">
+          📂 Cargar partida previa (.json)
+          <input type="file" id="welcomeImportInput" accept=".json" hidden>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/dragon.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/engines/world_cuts.js"></script>
+  <script src="js/engines/world_equiv.js"></script>
+  <script src="js/engines/world_annihilator.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
