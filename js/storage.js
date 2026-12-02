@@ -256,7 +256,7 @@ window.DragonFrac = window.DragonFrac || {};
     getBackupFileName: function () {
       var p = getActiveProfile();
       var safe = (p ? p.name : 'partida').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').slice(0, 20);
-      return 'DragonFrac_' + safe + '.json';
+      return 'AppFracciones_' + safe + '.json';
     },
     importJSON: function (str) {
       try {

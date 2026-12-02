@@ -368,7 +368,7 @@ window.DragonFrac = window.DragonFrac || {};
         if (onOk) onOk();
         setFeedback('📂 Partida restaurada para ' + Storage.getActiveProfile().name, 'ok');
       } else {
-        alert('El archivo no es una copia válida de DragonFrac.');
+        alert('El archivo no es una copia válida de App Fracciones.');
       }
     };
     reader.readAsText(file);
